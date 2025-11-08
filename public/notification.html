@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SkillSwap - Notifications</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+
+  <style>
+    :root{
+      --bg-1:#0f1724; --bg-2:#0b1530;
+      --muted:rgba(255,255,255,0.7);
+      --accent:#4da3ff;
+      --panel:rgba(255,255,255,0.04);
+      --glass-border:rgba(255,255,255,0.06);
+    }
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg, #0b0f19, #1b1f2a);
+      color: #e6e6e6;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* --- Topbar --- */
+    .topbar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      top: 0;
+      height: 64px;
+      background: rgba(6,10,18,0.6);
+      backdrop-filter: blur(6px);
+      display:flex; align-items:center; justify-content:space-between;
+      padding:0 18px;
+      border-bottom: 1px solid rgba(255,255,255,0.02);
+      z-index: 1040;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 1px;
+      font-weight: 700;
+      color: #58a6ff;
+      font-size: 1.3rem;
+      margin-top: 0px;
+    }
+
+    /* ===== Notification Section ===== */
+    .notification-container {
+      max-width: 900px;
+      margin: 120px auto 50px;
+      padding: 30px;
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 15px;
+      box-shadow: 0 0 25px rgba(77, 163, 255, 0.1);
+      animation: fadeIn 1s ease;
+    }
+
+    .page-title {
+      color: #4da3ff;
+      font-weight: 600;
+      font-size: 1.8rem;
+      margin-bottom: 25px;
+      text-align: center;
+    }
+
+    .filter-buttons {
+      text-align: center;
+      margin-bottom: 25px;
+    }
+
+    .filter-buttons button {
+      margin: 0 10px;
+      background: transparent;
+      border: 1px solid #4da3ff;
+      color: #4da3ff;
+      border-radius: 10px;
+      padding: 8px 20px;
+      transition: 0.3s;
+    }
+
+    .filter-buttons button.active, .filter-buttons button:hover {
+      background: #4da3ff;
+      color: #fff;
+      box-shadow: 0 0 15px #4da3ff;
+    }
+
+    .notification-card {
+      background: rgba(255, 255, 255, 0.06);
+      border-left: 4px solid #4da3ff;
+      border-radius: 10px;
+      padding: 20px;
+      margin-bottom: 15px;
+      transition: 0.3s;
+    }
+
+    .notification-card.unread {
+      border-left: 4px solid #00c3ff;
+      background: rgba(0, 195, 255, 0.08);
+    }
+
+    .notification-card:hover {
+      transform: scale(1.02);
+      box-shadow: 0 0 15px rgba(77, 163, 255, 0.2);
+    }
+
+    .notification-title {
+      font-weight: 600;
+      color: #4da3ff;
+      font-size: 1.1rem;
+    }
+
+    .notification-time {
+      font-size: 0.85rem;
+      color: #9ca3af;
+    }
+
+    .mark-read {
+      float: right;
+      font-size: 0.85rem;
+      color: #00c3ff;
+      cursor: pointer;
+    }
+
+    .mark-read:hover {
+      text-decoration: underline;
+    }
+
+  </style>
+</head>
+<body>
+  
+  <!-- Topbar -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <div class="brand">SkillSwap</div>
+    </div>
+  </header>
+  <!-- Notification Section -->
+  <div class="notification-container">
+    <h2 class="page-title">Notifications 🔔</h2>
+
+    <div class="filter-buttons">
+      <button class="active" data-filter="all">All</button>
+      <button data-filter="unread">Unread</button>
+      <button data-filter="system">System</button>
+    </div>
+
+    <div id="notificationList">
+      <div class="notification-card unread" data-type="system">
+        <div class="notification-header">
+          <span class="notification-title">System Update</span>
+          <span class="mark-read">Mark as read</span>
+        </div>
+        <p>Your SkillSwap account was upgraded with new features!</p>
+        <span class="notification-time">2 hours ago</span>
+      </div>
+
+      <div class="notification-card" data-type="user">
+        <div class="notification-header">
+          <span class="notification-title">New Message</span>
+          <span class="mark-read">Mark as read</span>
+        </div>
+        <p>John Doe sent you a message: "Hey, are you available for collaboration?"</p>
+        <span class="notification-time">Yesterday</span>
+      </div>
+
+      <div class="notification-card unread" data-type="user">
+        <div class="notification-header">
+          <span class="notification-title">Skill Request</span>
+          <span class="mark-read">Mark as read</span>
+        </div>
+        <p>Maria requested to learn JavaScript from you.</p>
+        <span class="notification-time">10 mins ago</span>
+      </div>
+
+      <div class="notification-card" data-type="system">
+        <div class="notification-header">
+          <span class="notification-title">System Maintenance</span>
+          <span class="mark-read">Mark as read</span>
+        </div>
+        <p>Scheduled maintenance tonight at 10:00 PM. Expect a short downtime.</p>
+        <span class="notification-time">3 days ago</span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+
+    // Filter notifications
+    $(".filter-buttons button").on("click", function() {
+      $(".filter-buttons button").removeClass("active");
+      $(this).addClass("active");
+
+      const filter = $(this).data("filter");
+      if (filter === "all") {
+        $(".notification-card").show();
+      } else if (filter === "unread") {
+        $(".notification-card").hide();
+        $(".notification-card.unread").show();
+      } else {
+        $(".notification-card").hide();
+        $(`.notification-card[data-type="${filter}"]`).show();
+      }
+    });
+
+    // Mark as read
+    $(document).on("click", ".mark-read", function() {
+      $(this).closest(".notification-card").removeClass("unread");
+      $(this).fadeOut();
+    });
+  </script>
+
+</body>
+</html>

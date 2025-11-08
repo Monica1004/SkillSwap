@@ -1,0 +1,591 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>SkillSwap — Browse Profiles (Dark)</title>
+
+  <!-- Bootstrap CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <!-- Bootstrap Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+
+  <!-- jQuery (for small interactions / toast) -->
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+
+  <!-- React + ReactDOM (UMD) and Babel for JSX -->
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+  <style>
+    /* ---- Dark theme / layout ---- */
+    :root{
+      --bg-1: #0f1724; /* deep navy */
+      --bg-2: #0b1530; /* gradient second */
+      --card: rgba(255,255,255,0.04);
+      --muted: rgba(255,255,255,0.65);
+      --accent: #2563eb; /* vivid blue */
+      --pill-blue: rgba(37,99,235,0.12);
+      --pill-green: rgba(52,211,153,0.12);
+      --pill-yellow: rgba(250,204,21,0.12);
+      --glass-border: rgba(255,255,255,0.06);
+    }
+
+    html,body,#root{
+      height:100%;
+      background: radial-gradient(1200px 600px at 10% 10%, rgba(37,99,235,0.06), transparent 10%),
+                  linear-gradient(180deg, var(--bg-1), var(--bg-2));
+      color: #e6eef7;
+      font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+      margin:0;
+      padding:0;
+    }
+
+    /* --- Topbar --- */
+    .topbar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      top: 0;
+      height: 64px;
+      background: rgba(6,10,18,0.6);
+      backdrop-filter: blur(6px);
+      display:flex; align-items:center; justify-content:space-between;
+      padding:0 18px;
+      border-bottom: 1px solid rgba(255,255,255,0.02);
+      z-index: 1040;
+    }
+
+    /* ===== Sidebar ===== */
+    .sidebar {
+      position: fixed;
+      top: 60px;
+      left: 0;
+      width: 230px;
+      height: 100%;
+      background: rgba(20, 26, 38, 0.95);
+      border-right: 1px solid rgba(255, 255, 255, 0.05);
+      transform: translateX(-240px);
+      transition: transform 0.3s ease;
+      z-index: 1000;
+      padding-top: 20px;
+    }
+
+    .sidebar.open {
+      transform: translateX(0);
+    }
+
+    .sidebar a {
+      display: flex;
+      align-items: center;
+      padding: 10px 20px;
+      color: #cfd9e5;
+      text-decoration: none;
+      font-size: 1rem;
+      transition: 0.3s;
+    }
+
+    .sidebar a:hover,
+    .sidebar a.active {
+      background: #2563eb;
+      color: #fff;
+      border-radius: 15px;
+    }
+
+    .sidebar a i {
+      margin-right: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 1px;
+      font-weight: 700;
+      color: #58a6ff;
+      font-size: 1.3rem;
+      margin-top: 0px;
+    }
+
+    .topbar-left { display:flex; align-items:center; gap:12px; }
+    .menu-btn {
+      width:46px; height:46px; border-radius:10px; display:flex; align-items:center; justify-content:center;
+      background: rgba(255,255,255,0.02); border:1px solid rgba(255,255,255,0.02); color:var(--muted); cursor:pointer;
+      transition: all .15s;
+    }
+    .menu-btn:hover { color:var(--accent); transform: translateY(-2px); box-shadow: 0 8px 20px rgba(37,99,235,0.06); }
+
+    .topbar-right { display:flex; align-items:center; gap:14px; }
+    .top-icon {
+      width:44px; height:44px; border-radius:10px; display:flex; align-items:center; justify-content:center;
+      background: rgba(255,255,255,0.02); border:1px solid rgba(255,255,255,0.02); color:var(--muted); cursor:pointer;
+      transition: all .15s;
+    }
+    .top-icon:hover { color:var(--accent); transform: translateY(-2px); box-shadow: 0 8px 20px rgba(37,99,235,0.06); }
+
+    /* main container */
+    .page {
+      max-width:1200px;
+      margin: 50px auto;
+      padding: 20px;
+    }
+
+    .page-header {
+      display:flex;
+      gap:18px;
+      align-items:center;
+      margin-bottom:1px;
+    }
+    .back-ico{
+      width:44px;
+      height:44px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      border-radius:10px;
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.02);
+      cursor:pointer;
+    }
+    h2{
+      margin:0;
+      font-weight:700;
+      color:#f1f7ff;
+    }
+    .search-wrap{
+      margin-top:20px;
+    }
+    .search-input{
+      background: rgba(255,255,255,0.02);
+      border: 1px solid rgba(255,255,255,0.04);
+      color: #eaf2ff;
+      border-radius:14px;
+      padding: 14px 18px;
+      width:100%;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.02);
+      transition: box-shadow .2s, transform .08s;
+    }
+    .search-input:focus{
+      box-shadow: 0 6px 18px rgba(37,99,235,0.12);
+      outline:none;
+      transform: translateY(-1px);
+    }
+    .profiles-count{
+      color: var(--muted);
+      margin:12px 0;
+    }
+
+    /* cards */
+    .profile-card{
+      background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      border: 1px solid var(--glass-border);
+      border-radius:14px;
+      padding:18px;
+      box-shadow: 0 8px 30px rgba(2,6,23,0.5);
+      transition: transform .22s cubic-bezier(.12,.9,.3,1), box-shadow .22s;
+      min-height: 310px;
+    }
+    .profile-card:hover{
+      transform: translateY(-8px);
+      box-shadow: 0 22px 54px rgba(3,10,45,0.6);
+    }
+
+    .profile-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  height: 100%;
+}
+
+.profile-card .d-flex {
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.request-btn {
+  margin-top: auto;
+}
+
+    .avatar{
+      width:56px;height:56px;border-radius:50%;
+      display:inline-flex;align-items:center;justify-content:center;
+      font-weight:700;color:#fff;font-size:18px;
+      margin-right:12px;
+      box-shadow: 0 6px 18px rgba(2,6,23,0.5);
+    }
+    .name{
+      font-weight:700;color:#f8fbff;font-size:16px;
+    }
+    .meta{
+      color:var(--muted);font-size:13px;margin-top:4px;
+    }
+    .section-title{ color: #dbeafe; font-weight:600; margin-top:12px; margin-bottom:6px; font-size:14px;}
+    .pills { display:flex; gap:8px; flex-wrap:wrap; }
+    .pill {
+      padding:6px 10px;border-radius:999px;font-weight:600;font-size:13px;
+      border:1px solid rgba(255,255,255,0.03);
+      background: rgba(255,255,255,0.02);
+      color: #e6eef7;
+    }
+    .pill.blue {
+      background: var(--pill-blue);
+      color: #cfe7ff;
+      border: 1px solid rgba(37,99,235,0.2);
+    }
+    .pill.green {
+      background: var(--pill-green);
+      color: #e8ffef;
+      border: 1px solid rgba(52,211,153,0.18);
+    }
+    .pill.yellow {
+      background: var(--pill-yellow);
+      color: #fff7d6;
+      border: 1px solid rgba(250,204,21,0.18);
+    }
+    .availability { color: var(--muted); font-size:13px; margin-top:10px; display:flex; gap:8px; align-items:center; }
+    .request-btn{
+      width:100%;
+      border-radius:10px;
+      padding:10px 14px;
+      font-weight:700;
+      margin-top:14px;
+      box-shadow: 0 6px 18px rgba(37,99,235,0.12);
+    }
+
+    /* small screens tweaks */
+    @media (max-width: 767px){
+      .page { padding:18px; margin:12px; }
+      .sidebar { transform: translateX(-260px); }
+      .sidebar.open { transform: translateX(0); }
+    }
+
+    /* toast style override for dark theme */
+    .toast {
+      background: rgba(255,255,255,0.04);
+      color: #e9f3ff;
+      border: 1px solid rgba(255,255,255,0.05);
+      box-shadow: 0 12px 28px rgba(2,6,23,0.6);
+    }
+
+    /* Modal */
+    .modal-content {
+      background: rgba(20, 25, 40, 0.95);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 15px;
+      color: #e6e6e6;
+      box-shadow: 0 0 30px rgba(59, 130, 246, 0.3);
+    }
+
+    .form-select, .form-control {
+      background-color: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #e6e6e6;
+    }
+
+    .form-select:focus, .form-control:focus {
+      border-color: #4da3ff;
+      box-shadow: 0 0 10px #4da3ff;
+    }
+
+    .modal-header {
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .btn-primary {
+      background: linear-gradient(90deg, #007bff, #00c3ff);
+      border: none;
+      border-radius: 8px;
+      font-weight: 600;
+    }
+
+    .btn-secondary {
+      background-color: #334155;
+      border: none;
+      color: #e6e6e6;
+    }
+
+    .modal-content
+    {
+        background:rgba(20,25,40,0.95);
+        border:1px solid rgba(255,255,255,0.1);
+        border-radius:15px;
+        color:#e6e6e6;
+    }
+
+    .form-control,
+    .form-select
+    {
+        background:rgba(255,255,255,0.05);
+        border:1px solid rgba(255,255,255,0.2);
+        color:black;
+    }
+
+    .form-control:focus,
+    .form-select:focus
+    {
+        border-color:#4da3ff;
+        box-shadow:0 0 10px #4da3ff;
+    }
+
+    /* ===== Animations & Transitions ===== */
+
+    @keyframes slideInLeft {
+        from { opacity: 0; transform: translateX(-30px); }
+        to { opacity: 1; transform: translateX(0); }
+    }
+
+    @keyframes glowPulse {
+        0% { box-shadow: 0 0 8px rgba(77,163,255,0.3); }
+        50% { box-shadow: 0 0 16px rgba(77,163,255,0.6); }
+        100% { box-shadow: 0 0 8px rgba(77,163,255,0.3); }
+    }
+
+    /* Sidebar sliding animation */
+    .sidebar {
+        transition: transform 0.4s cubic-bezier(0.25, 0.8, 0.25, 1), box-shadow 0.4s;
+    }
+    .sidebar.open {
+        animation: slideInLeft 0.4s ease;
+        box-shadow: 0 0 30px rgba(37,99,235,0.25);
+    }
+
+    /* Sidebar links subtle animation */
+    .sidebar a {
+        transition: background 0.3s, transform 0.2s, color 0.3s;
+    }
+    .sidebar a:hover {
+        transform: translateX(6px);
+        animation: glowPulse 1.2s infinite alternate;
+
+    }
+
+  </style>
+</head>
+<body>
+  <!-- ===== Sidebar ===== -->
+  <div class="sidebar" id="sidebar">
+    <a href="dashboard.html"><i class="bi bi-grid"></i> Dashboard</a>
+    <a href="browse.html" class="active"><i class="bi bi-search"></i> Browse Skills</a>
+    <a href="request.html"><i class="bi bi-arrow-repeat"></i> Requests</a>
+    <a href="messages.html"><i class="bi bi-chat-dots"></i> Messages</a>
+    <a href="profile.html"><i class="bi bi-person"></i> My Profile</a>
+    <a href="login.html"><i class="bi bi-box-arrow-right"></i> Logout</a>
+  </div>
+
+  <!-- Topbar -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <button class="menu-btn" id="menuToggle" title="Menu"><i class="bi bi-list" style="font-size:20px"></i></button>
+      <div class="brand">SkillSwap</div>
+    </div>
+
+    <div class="topbar-right">
+    <div class="top-icon" id="topNotification" title="notification"><i class="bi bi-bell"></i></div>
+      <div class="top-icon" id="topLogout" title="Logout"><i class="bi bi-box-arrow-right"></i></div>
+    </div>
+  </header>
+
+  <div id="root"></div>
+
+  <!-- Toast container -->
+  <div class="position-fixed bottom-0 end-0 p-3" style="z-index:1080">
+    <div id="requestToast" class="toast align-items-center text-bg-dark border-0" role="alert" aria-live="assertive" aria-atomic="true" data-bs-delay="2500">
+      <div class="d-flex">
+        <div class="toast-body">
+          Swap request sent!
+        </div>
+        <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal -->
+  <div class="modal fade" id="swapModal" tabindex="-1">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">Send Swap Request</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <p>Propose a skill exchange with <strong id="modalName"></strong></p>
+          <p class="text-secondary"><i class="bi bi-geo-alt"></i> <span id="modalLocation"></span></p>
+          <div class="mb-3">
+            <label class="form-label">I can offer:</label>
+            <select class="form-select" id="offerSkill">
+              <option value="">Select a skill you can offer</option>
+              <option>Coding</option><option>Design</option><option>Video Editing</option>
+            </select>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">I want to learn:</label>
+            <select class="form-select" id="learnSkill">
+              <option value="">Select a skill they offer</option>
+              <option>MERN Stack</option><option>Drawing</option><option>Content Writing</option>
+            </select>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Message (Optional):</label>
+            <textarea class="form-control" placeholder="Introduce yourself..." rows="3"></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+          <button id="sendRequestBtn" class="btn btn-primary">Send Request</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- React App -->
+  <script type="text/babel">
+const { useState, useEffect, useMemo } = React;
+
+function Header(){
+  return (
+    <div className="page">
+      <div className="page-header">
+        <h2>Browse Profiles</h2>
+      </div>
+    </div>
+  );
+}
+
+function SearchBar({query,setQuery}){
+  return (
+    <div className="page">
+      <input value={query} onChange={(e)=>setQuery(e.target.value)} placeholder="Search skills..." className="search-input" />
+    </div>
+  );
+}
+
+function ProfileCard({p,onRequest}){
+  const colors=['#0ea5e9','#f59e0b','#10b981','#7c3aed'];
+  const initials = p.name ? p.name.split(' ').map(n=>n[0]).join('').toUpperCase() : 'U';
+  return(
+    <div className="profile-card">
+      <div className="d-flex align-items-center">
+        <div className="avatar" style={{background:colors[p._id.charCodeAt(0)%colors.length]}}>{initials}</div>
+        <div>
+          <div className="name">{p.name}</div>
+          <div className="meta"><i className="bi bi-envelope"></i> {p.email}</div>
+        </div>
+      </div>
+      <div className="mt-2 section-title">Teaches:</div>
+      <span className="pill blue">{p.teach}</span>
+      <div className="mt-2 section-title">Wants to Learn:</div>
+      <span className="pill green">{p.learn}</span>
+      {p.bio && <div className="availability mt-2"><i className="bi bi-info-circle"></i> {p.bio}</div>}
+      <button className="btn btn-primary request-btn mt-3" onClick={()=>onRequest(p)}>Request Swap</button>
+    </div>
+  );
+}
+
+function App(){
+  const [query,setQuery]=useState('');
+  const [profiles,setProfiles]=useState([]);
+
+  // ✅ Load data from MongoDB via backend API
+  useEffect(()=>{
+    const token = localStorage.getItem('token');
+    if(!token) return window.location='login.html';
+
+    async function fetchProfiles(){
+      try{
+        const res = await fetch('/api/users/search?q='+encodeURIComponent(query),{
+          headers:{'x-auth-token':token}
+        });
+        if(!res.ok) throw new Error('Failed to fetch');
+        const data = await res.json();
+        setProfiles(data);
+      }catch(err){
+        console.error(err);
+      }
+    }
+    fetchProfiles();
+  },[query]); // reload on search query change
+
+  function handleRequest(profile) {
+  $("#modalName").text(profile.name);
+  $("#modalLocation").text(profile.teach);
+  const modal = new bootstrap.Modal(document.getElementById("swapModal"));
+  modal.show();
+
+  $("#sendRequestBtn").off("click").on("click", async function () {
+    const token = localStorage.getItem("token");
+    const offerSkill = $("#offerSkill").val();
+    const learnSkill = $("#learnSkill").val();
+    const message = $("textarea").val();
+
+    if (!offerSkill || !learnSkill) {
+      alert("Please select both offer and learn skills");
+      return;
+    }
+
+    try {
+      const res = await fetch("/api/requests", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-auth-token": token,
+        },
+        body: JSON.stringify({
+          toUser: profile._id,
+          offerSkill,
+          learnSkill,
+          message,
+        }),
+      });
+
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.msg || "Request failed");
+
+      modal.hide();
+      $("#requestToast .toast-body").text(`Swap request sent to ${profile.name}`);
+      new bootstrap.Toast(document.getElementById("requestToast")).show();
+    } catch (err) {
+      console.error(err);
+      alert("Failed to send request: " + err.message);
+    }
+  });
+}
+
+
+
+  return(
+    <div>
+      <Header/>
+      <SearchBar query={query} setQuery={setQuery}/>
+      <div className="page row g-4">
+        {profiles.map(p=>(
+          <div key={p._id} className="col-12 col-md-6 col-lg-4">
+            <ProfileCard p={p} onRequest={handleRequest}/>
+          </div>
+        ))}
+      </div>
+      {profiles.length===0 && (
+        <div className="text-center text-muted mt-4">No profiles found.</div>
+      )}
+    </div>
+  );
+}
+
+// Sidebar and topbar logic (unchanged)
+$('#menuToggle').on('click', function() {
+  $('#sidebar').toggleClass('open');
+});
+
+$('#topLogout').on('click', function(){
+  localStorage.removeItem('token');
+  window.location='login.html';
+});
+
+$('#topNotification').on('click', function(){
+  window.location='notification.html'; 
+});
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+</script>
+</body>
+</html>

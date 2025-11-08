@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SkillSwap | Home</title>
+
+  <!-- Bootstrap CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <!-- jQuery -->
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+  <!-- Icons -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+
+  <style>
+    * {
+      font-family: 'Poppins', sans-serif;
+    }
+
+    body {
+      background: radial-gradient(circle at top left, #0f172a, #020617);
+      color: #e2e8f0;
+      overflow-x: hidden;
+    }
+
+    /* Navbar */
+    .navbar {
+      background-color: rgba(15, 23, 42, 0.95);
+      box-shadow: 0 2px 15px rgba(0, 0, 0, 0.4);
+    }
+    .navbar-brand {
+      font-weight: 700;
+      font-size: 1.6rem;
+      color: #fff !important;
+      letter-spacing: 1px;
+    }
+    .nav-link {
+      color: #94a3b8 !important;
+      transition: 0.3s;
+      font-weight: 500;
+    }
+    .nav-link:hover,
+    .nav-link.active {
+      color: #60a5fa !important;
+    }
+
+    .btn-primary-custom {
+      background: linear-gradient(90deg, #2563eb, #3b82f6);
+      border: none;
+      color: #fff;
+      padding: 10px 20px;
+      border-radius: 10px;
+      font-weight: 600;
+      transition: 0.3s;
+      box-shadow: 0 0 10px rgba(37, 99, 235, 0.4);
+    }
+
+    .btn-primary-custom:hover {
+      box-shadow: 0 0 20px rgba(59, 130, 246, 0.8);
+      transform: translateY(-2px);
+    }
+
+    /* Hero Section */
+    .hero {
+      text-align: center;
+      padding: 120px 20px 80px;
+    }
+
+    .hero h1 {
+      font-size: 3.2rem;
+      font-weight: 700;
+    }
+
+    .hero span {
+      color: #3b82f6;
+    }
+
+    .hero p {
+      color: #94a3b8;
+      margin-top: 10px;
+      font-size: 1.15rem;
+    }
+
+    .hero .btn-group {
+      margin-top: 30px;
+    }
+
+    /* Features */
+    .features {
+      display: flex;
+      justify-content: center;
+      gap: 30px;
+      flex-wrap: wrap;
+      margin-top: 70px;
+    }
+
+    .feature-card {
+      background: #1e293b;
+      border-radius: 20px;
+      padding: 40px 25px;
+      width: 300px;
+      text-align: center;
+      transition: 0.4s ease;
+      box-shadow: 0 0 20px rgba(37, 99, 235, 0.05);
+    }
+
+    .feature-card:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 0 25px rgba(59, 130, 246, 0.4);
+    }
+
+    .feature-card i {
+      font-size: 2rem;
+      color: #60a5fa;
+      margin-bottom: 15px;
+    }
+
+    .feature-card h5 {
+      font-weight: 600;
+      color: #fff;
+      margin-bottom: 10px;
+    }
+
+    .feature-card p {
+      color: #94a3b8;
+      font-size: 0.95rem;
+    }
+
+    /* Community Feedback */
+    .feedback {
+      margin-top: 100px;
+      text-align: center;
+    }
+
+    .feedback h2 {
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 20px;
+    }
+
+    .feedback p {
+      color: #94a3b8;
+    }
+
+    .feedback-cards {
+      display: flex;
+      justify-content: center;
+      gap: 25px;
+      flex-wrap: wrap;
+      margin-top: 40px;
+    }
+
+    .feedback-card {
+      background: #1e293b;
+      padding: 25px;
+      border-radius: 15px;
+      width: 300px;
+      text-align: left;
+      box-shadow: 0 0 15px rgba(37, 99, 235, 0.15);
+      transition: 0.3s;
+    }
+
+    .feedback-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 0 20px rgba(59, 130, 246, 0.4);
+    }
+
+    .feedback-card .name {
+      font-weight: 600;
+      color: #fff;
+    }
+
+    .feedback-card .stars {
+      color: #facc15;
+    }
+
+    .feedback-card p {
+      font-size: 0.95rem;
+      color: #cbd5e1;
+      margin-top: 10px;
+    }
+
+    /* Stats */
+    .stats {
+      margin-top: 100px;
+      text-align: center;
+    }
+
+    .stats-container {
+      display: flex;
+      justify-content: center;
+      gap: 40px;
+      flex-wrap: wrap;
+      margin-top: 30px;
+    }
+
+    .stat-box {
+      background: #1e293b;
+      border-radius: 15px;
+      padding: 30px;
+      width: 220px;
+      box-shadow: 0 0 15px rgba(37, 99, 235, 0.1);
+      transition: 0.3s;
+    }
+
+    .stat-box:hover {
+      box-shadow: 0 0 20px rgba(37, 99, 235, 0.5);
+      transform: translateY(-5px);
+    }
+
+    .stat-box h3 {
+      color: #3b82f6;
+      font-weight: 700;
+    }
+
+    .stat-box p {
+      color: #94a3b8;
+      font-size: 0.9rem;
+    }
+
+    /* Footer */
+    footer {
+      background: #0f172a;
+      text-align: center;
+      color: #64748b;
+      padding: 25px 0;
+      margin-top: 80px;
+      font-size: 0.9rem;
+    }
+
+    /* Fade animation */
+    .fade-in {
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+
+    .fade-in.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Navbar -->
+  <nav class="navbar navbar-expand-lg fixed-top">
+    <div class="container">
+      <a class="navbar-brand" href="#">SkillSwap</a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+        <span class="navbar-toggler-icon text-light"></span>
+      </button>
+      <div class="collapse navbar-collapse justify-content-end" id="navbarNav">
+        <ul class="navbar-nav">
+          <li class="nav-item me-3">
+            <a href="signup.html" class="btn btn-primary-custom">Sign Up</a>
+          </li>
+          <li class="nav-item">
+            <a href="signin.html" class="btn btn-primary-custom border-2">Sign In</a>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Hero -->
+  <section class="hero fade-in mt-5">
+    <h1>Swap Skills, <span>Grow Together</span></h1>
+    <p>Join our community where people teach, learn, and connect — all while sharing their unique skills.</p>
+    <div class="btn-group">
+      <a href="signup.html" class="btn btn-primary-custom me-3">Join for Free</a>
+      <a href="signin.html" class="btn btn-primary-custom border-2">Sign In</a>
+    </div>
+  </section>
+
+  <!-- Features -->
+  <section class="features fade-in">
+    <div class="feature-card">
+      <i class="bi bi-people-fill"></i>
+      <h5>Meet Learners & Teachers</h5>
+      <p>Connect with passionate learners and mentors around the globe.</p>
+    </div>
+    <div class="feature-card">
+      <i class="bi bi-lightbulb-fill"></i>
+      <h5>Skill Exchange</h5>
+      <p>Trade your expertise for knowledge in something new — for free!</p>
+    </div>
+    <div class="feature-card">
+      <i class="bi bi-globe"></i>
+      <h5>Global Network</h5>
+      <p>Collaborate with people worldwide and grow your portfolio.</p>
+    </div>
+  </section>
+
+  <!-- Community Feedback -->
+  <section class="feedback fade-in">
+    <h2>What Our Users Say</h2>
+    <p>Real stories from our amazing SkillSwappers.</p>
+
+    <div class="feedback-cards">
+      <div class="feedback-card">
+        <div class="name">Ananya P.</div>
+        <div class="stars"><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-half"></i></div>
+        <p>“I learned graphic design while teaching web development! Such a fun and productive way to learn.”</p>
+      </div>
+      <div class="feedback-card">
+        <div class="name">Rahul Mehta</div>
+        <div class="stars"><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star"></i></div>
+        <p>“The SkillSwap platform helped me connect with learners across countries. Truly inspiring!”</p>
+      </div>
+      <div class="feedback-card">
+        <div class="name">Priya Nair</div>
+        <div class="stars"><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star"></i></div>
+        <p>“Loved the interface and community! I swapped my music skills for photography lessons.”</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Stats Section -->
+  <section class="stats fade-in">
+    <div class="stats-container">
+      <div class="stat-box">
+        <h3>2K+</h3>
+        <p>Active Users</p>
+      </div>
+      <div class="stat-box">
+        <h3 style="color:#22c55e;">4K+</h3>
+        <p>Skills Shared</p>
+      </div>
+      <div class="stat-box">
+        <h3 style="color:#a855f7;">3K+</h3>
+        <p>Successful Swaps</p>
+      </div>
+      <div class="stat-box">
+        <h3 style="color:#f97316;">4.9★</h3>
+        <p>Average Rating</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    © 2025 SkillSwap. All rights reserved.
+  </footer>
+
+  <!-- Bootstrap JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+  <!-- jQuery Scroll Animation -->
+  <script>
+    $(document).ready(function() {
+      function revealOnScroll() {
+        $('.fade-in').each(function() {
+          var elementTop = $(this).offset().top;
+          var windowBottom = $(window).scrollTop() + $(window).height();
+          if (elementTop < windowBottom - 50) {
+            $(this).addClass('visible');
+          }
+        });
+      }
+      revealOnScroll();
+      $(window).on('scroll', revealOnScroll);
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,471 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>SkillSwap — Swap Requests (Dark)</title>
+
+  <!-- Bootstrap CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <!-- Bootstrap Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+
+  <!-- jQuery -->
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+
+  <!-- React + ReactDOM + Babel -->
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+  <style>
+    :root {
+      --bg1: #0f1724;
+      --bg2: #0b1530;
+      --accent: #2563eb;
+      --card-bg: rgba(255,255,255,0.03);
+      --muted: rgba(255,255,255,0.7);
+      --green: #16a34a;
+      --red: #dc2626;
+    }
+    body, html, #root {
+      min-height: 100%;
+      background: linear-gradient(180deg, var(--bg1), var(--bg2));
+      color: #f1f5f9;
+      font-family: "Inter", system-ui, sans-serif;
+    }
+
+    /* --- Topbar --- */
+    .topbar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      top: 0;
+      height: 64px;
+      background: rgba(6,10,18,0.6);
+      backdrop-filter: blur(6px);
+      display:flex; align-items:center; justify-content:space-between;
+      padding:0 18px;
+      border-bottom: 1px solid rgba(255,255,255,0.02);
+      z-index: 1040;
+    }
+
+    /* ===== Sidebar ===== */
+    .sidebar {
+      position: fixed;
+      top: 60px;
+      left: 0;
+      width: 230px;
+      height: 100%;
+      background: rgba(20, 26, 38, 0.95);
+      border-right: 1px solid rgba(255, 255, 255, 0.05);
+      transform: translateX(-240px);
+      transition: transform 0.3s ease;
+      z-index: 1000;
+      padding-top: 20px;
+    }
+
+    .sidebar.open {
+      transform: translateX(0);
+    }
+
+    .sidebar a {
+      display: flex;
+      align-items: center;
+      padding: 10px 20px;
+      color: #cfd9e5;
+      text-decoration: none;
+      font-size: 1rem;
+      transition: 0.3s;
+    }
+
+    .sidebar a:hover,
+    .sidebar a.active {
+      background: #2563eb;
+      color: #fff;
+      border-radius: 15px;
+    }
+
+    .sidebar a i {
+      margin-right: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 1px;
+      font-weight: 700;
+      color: #58a6ff;
+      font-size: 1.3rem;
+      margin-top: 0px;
+    }
+
+    .topbar-left { display:flex; align-items:center; gap:12px; }
+    .menu-btn {
+      width:46px; height:46px; border-radius:10px; display:flex; align-items:center; justify-content:center;
+      background: rgba(255,255,255,0.02); border:1px solid rgba(255,255,255,0.02); color:var(--muted); cursor:pointer;
+      transition: all .15s;
+    }
+    .menu-btn:hover { color:var(--accent); transform: translateY(-2px); box-shadow: 0 8px 20px rgba(37,99,235,0.06); }
+
+    .topbar-right { display:flex; align-items:center; gap:14px; }
+    .top-icon {
+      width:44px; height:44px; border-radius:10px; display:flex; align-items:center; justify-content:center;
+      background: rgba(255,255,255,0.02); border:1px solid rgba(255,255,255,0.02); color:var(--muted); cursor:pointer;
+      transition: all .15s;
+    }
+    .top-icon:hover { color:var(--accent); transform: translateY(-2px); box-shadow: 0 8px 20px rgba(37,99,235,0.06); }
+
+    /* Page */
+    .page {
+      max-width: 1200px;
+      margin: 80px auto;
+      padding: 20px;
+    }
+    .page-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .back-btn {
+      width: 42px; height: 42px;
+      display: flex; align-items: center; justify-content: center;
+      border-radius: 10px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.04);
+    }
+    h2 {
+      font-weight: 700;
+      margin: 0;
+      color: #e2e8f0;
+    }
+
+    /* Requests layout */
+    .requests-container {
+      margin-top: 24px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+    }
+    @media(max-width: 768px) {
+      .requests-container { grid-template-columns: 1fr; }
+    }
+    .section-title {
+      font-weight: 600;
+      color: #cbd5e1;
+      margin-bottom: 12px;
+    }
+
+    /* Card */
+    .request-card {
+      background: var(--card-bg);
+      border: 1px solid rgba(255,255,255,0.05);
+      border-radius: 14px;
+      padding: 20px;
+      margin-bottom: 16px;
+      box-shadow: 0 8px 24px rgba(2,6,23,0.5);
+      transition: transform .2s ease, box-shadow .2s ease;
+    }
+    .request-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 14px 34px rgba(3,10,45,0.6);
+    }
+    .user-name {
+      font-weight: 700;
+      font-size: 16px;
+      color: #fff;
+    }
+    .status {
+      font-size: 13px;
+      color: #94a3b8;
+    }
+    .swap-info {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 10px;
+      font-size: 14px;
+    }
+    .pill {
+      display: inline-block;
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      margin-right: 6px;
+    }
+    .pill.blue {
+      background: rgba(37,99,235,0.2);
+      color: #bfdbfe;
+      margin-left: 5px;
+    }
+    .pill.green {
+      background: rgba(52,211,153,0.18);
+      color: #bbf7d0;
+      margin-left: 5px;
+    }
+
+    .btn-accept {
+      background: var(--green);
+      border: none;
+      color: white;
+      font-weight: 600;
+      padding: 10px;
+      border-radius: 10px;
+      width: 100%;
+    }
+    .btn-reject {
+      background: var(--red);
+      border: none;
+      color: white;
+      font-weight: 600;
+      padding: 10px;
+      border-radius: 10px;
+      width: 100%;
+    }
+    .btn-delete {
+      background: rgba(255,255,255,0.15);
+      border: none;
+      color: #fff;
+      font-weight: 600;
+      padding: 10px;
+      border-radius: 10px;
+      width: 100%;
+    }
+
+    /* small screens tweaks */
+    @media (max-width: 767px){
+      .page { padding:18px; margin:12px; }
+      .sidebar { transform: translateX(-260px); }
+      .sidebar.open { transform: translateX(0); }
+    }
+
+    /* ===== Animations & Transitions ===== */
+
+    @keyframes slideInLeft {
+        from { opacity: 0; transform: translateX(-30px); }
+        to { opacity: 1; transform: translateX(0); }
+    }
+
+    @keyframes glowPulse {
+        0% { box-shadow: 0 0 8px rgba(77,163,255,0.3); }
+        50% { box-shadow: 0 0 16px rgba(77,163,255,0.6); }
+        100% { box-shadow: 0 0 8px rgba(77,163,255,0.3); }
+    }
+
+    /* Sidebar sliding animation */
+    .sidebar {
+        transition: transform 0.4s cubic-bezier(0.25, 0.8, 0.25, 1), box-shadow 0.4s;
+    }
+    .sidebar.open {
+        animation: slideInLeft 0.4s ease;
+        box-shadow: 0 0 30px rgba(37,99,235,0.25);
+    }
+
+    /* Sidebar links subtle animation */
+    .sidebar a {
+        transition: background 0.3s, transform 0.2s, color 0.3s;
+    }
+    .sidebar a:hover {
+        transform: translateX(6px);
+        animation: glowPulse 1.2s infinite alternate;
+
+    }
+  </style>
+</head>
+
+<body>
+  <!-- ===== Sidebar ===== -->
+  <div class="sidebar" id="sidebar">
+    <a href="dashboard.html"><i class="bi bi-grid"></i> Dashboard</a>
+    <a href="browse.html"><i class="bi bi-search"></i> Browse Skills</a>
+    <a href="request.html" class="active"><i class="bi bi-arrow-repeat"></i> Requests</a>
+    <a href="messages.html"><i class="bi bi-chat-dots"></i> Messages</a>
+    <a href="profile.html"><i class="bi bi-person"></i> My Profile</a>
+    <a href="login.html"><i class="bi bi-box-arrow-right"></i> Logout</a>
+  </div>
+
+  <!-- Topbar -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <button class="menu-btn" id="menuToggle" title="Menu"><i class="bi bi-list" style="font-size:20px"></i></button>
+      <div class="brand">SkillSwap</div>
+    </div>
+
+    <div class="topbar-right">
+    <div class="top-icon" id="topNotification" title="notification"><i class="bi bi-bell"></i></div>
+      <div class="top-icon" id="topLogout" title="Logout"><i class="bi bi-box-arrow-right"></i></div>
+    </div>
+  </header>
+
+  <div id="root"></div>
+
+  <!-- React App -->
+  <script type="text/babel">
+    const { useState } = React;
+
+    const receivedData = [
+      {
+        id: 1,
+        name: 'Mike Chen',
+        offer: 'React',
+        want: 'Photoshop',
+        status: 'Pending'
+      }
+    ];
+
+    const sentData = [
+      {
+        id: 2,
+        name: 'Emily Rodriguez',
+        offer: 'Graphic Design',
+        want: 'Excel',
+        status: 'Pending'
+      }
+    ];
+
+    function RequestCard({ data, type, onAction }) {
+      return (
+        <div className="request-card">
+          <div className="d-flex justify-content-between align-items-center mb-2">
+            <div className="d-flex align-items-center">
+              <i className="bi bi-clock text-warning me-2"></i>
+              <div className="user-name">{data.name}</div>
+            </div>
+            <div className="status">{data.status}</div>
+          </div>
+
+          <div className="swap-info">
+            {type === 'received' ? (
+              <>
+                <div>
+                  They offer :
+                  <div className="pill blue">{data.offer}</div>
+                </div>
+                <div className="text-center">↔</div>
+                <div>
+                  They want :
+                  <div className="pill green">{data.want}</div>
+                </div>
+              </>
+            ) : (
+              <>
+                <div>
+                  You offered :
+                  <div className="pill blue">{data.offer}</div>
+                </div>
+                <div className="text-center">↔</div>
+                <div>
+                  You want :
+                  <div className="pill green">{data.want}</div>
+                </div>
+              </>
+            )}
+          </div>
+
+          {type === 'received' ? (
+            <div className="d-flex gap-2 mt-3">
+              <button className="btn-accept" onClick={() => onAction('accept', data)}>✓ Accept</button>
+              <button className="btn-reject" onClick={() => onAction('reject', data)}>✕ Reject</button>
+            </div>
+          ) : (
+            <div className="d-flex gap-2 mt-3">
+              <button className="btn-delete" onClick={() => onAction('delete', data)}>
+                <i className="bi bi-trash me-2"></i>Delete
+              </button>
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    function RequestsPage() {
+      const [received, setReceived] = useState(receivedData);
+      const [sent, setSent] = useState(sentData);
+
+      const handleAction = (action, data) => {
+        if (action === 'accept') {
+          alert(`You accepted ${data.name}'s swap request`);
+          setReceived(r => r.filter(req => req.id !== data.id));
+        } else if (action === 'reject') {
+          alert(`You rejected ${data.name}'s swap request`);
+          setReceived(r => r.filter(req => req.id !== data.id));
+        } else if (action === 'delete') {
+          alert(`You deleted your request to ${data.name}`);
+          setSent(s => s.filter(req => req.id !== data.id));
+        }
+      };
+
+      return (
+        <div className="page">
+          <div className="page-header mb-4">
+            <div className="back-btn"><i className="bi bi-arrow-left text-light"></i></div>
+            <h2>Swap Requests</h2>
+          </div>
+
+          <div className="requests-container">
+            <div>
+              <div className="section-title">Received Requests ({received.length})</div>
+              {received.map(r => (
+                <RequestCard key={r.id} data={r} type="received" onAction={handleAction} />
+              ))}
+            </div>
+
+            <div>
+              <div className="section-title">Sent Requests ({sent.length})</div>
+              {sent.map(s => (
+                <RequestCard key={s.id} data={s} type="sent" onAction={handleAction} />
+              ))}
+            </div>
+          </div>
+        </div>
+      );
+    }
+    $('#menuToggle').on('click', function() {
+        $('#sidebar').toggleClass('open');
+        $('#content').toggleClass('shift');
+    });
+
+    
+
+
+    // Clicking sidebar links: simple section switch simulation
+    $('.nav-link-vert').on('click', function(e){
+      e.preventDefault();
+      $('.nav-link-vert').removeClass('active');
+      $(this).addClass('active');
+
+      const sec = $(this).data('section');
+      // for demo, just update header text and small content hints
+      if (sec === 'browse') {
+        $('#profileHeader .profile-left .name').text('Browse Skills');
+      } else if (sec === 'requests') {
+        $('#profileHeader .profile-left .name').text('Requests');
+      } else if (sec === 'profile') {
+        $('#profileHeader .profile-left .name').text('My Profile');
+      } else {
+        // revert to actual name
+        const p = loadProfile();
+        $('#profileHeader .profile-left .name').text(p.name || 'Sam');
+      }
+    });
+
+    // Logout handling
+    $('#topLogout, #logoutSide').on('click', function(){
+        alert('Logged out');
+        window.location.href = 'home.html'; // redirects to your home page
+    });
+
+    // Notification handling
+    $('#topNotification').on('click', function(){
+        window.location.href = 'notification.html'; 
+    });
+
+    ReactDOM.createRoot(document.getElementById('root')).render(<RequestsPage />);
+  </script>
+
+  <!-- Bootstrap JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
